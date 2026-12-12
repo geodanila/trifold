@@ -1,6 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <!-- A leaflet folded in three, seen from the front. -->
-  <path fill="#4f8df7" d="M20 52 92 28v176l-72 24z" />
-  <path fill="#1d4fb8" d="M92 28l72 24v176l-72-24z" />
-  <path fill="#7db0ff" d="M164 52l72-24v176l-72 24z" />
+  <!-- An envelope in front of a calendar. Edges sit on multiples of 16 to stay sharp in the 16px
+       tray icon. The mask leaves a clear gap around the envelope, whatever the taskbar colour. -->
+  <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+    <path fill="#fff" d="M0 0h256v256H0z" />
+    <rect x="-16" y="112" width="208" height="160" rx="28" />
+  </mask>
+  <g mask="url(#gap)">
+    <rect x="96" y="16" width="160" height="160" rx="18" fill="#b9d3ff" />
+    <path fill="#1d4fb8" d="M96 64V34a18 18 0 0 1 18-18h124a18 18 0 0 1 18 18v30z" />
+    <path stroke="#1d4fb8" stroke-width="16" stroke-linecap="round" d="M136 12v16M216 12v16" />
+    <path fill="#1d4fb8" d="M112 80h32v16h-32zM160 80h32v16h-32zM208 80h32v16h-32zM208 112h32v16h-32zM208 144h32v16h-32z" />
+  </g>
+  <rect y="128" width="176" height="112" rx="16" fill="#4f8df7" />
+  <path fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="M24 152l64 48 64-48" />
 </svg>
