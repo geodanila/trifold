@@ -1,0 +1,60 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#eef0f3, #1d1f23);
+  --text: light-dark(#4a4f57, #b4b9c2);
+  --active-bg: light-dark(#fff, #31353c);
+  --active-text: light-dark(#14171c, #fff);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font: 11px 'Segoe UI', sans-serif;
+}
+
+nav {
+  box-sizing: border-box;
+  width: 76px; /* SIDEBAR_WIDTH in src/views.ts */
+  padding: 8px 6px;
+  display: grid;
+  gap: 4px;
+}
+
+button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+
+button:hover,
+button[aria-current] {
+  background: var(--active-bg);
+  color: var(--active-text);
+}
+
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.note {
+  margin: 30vh 24px;
+  color: var(--text);
+  font-size: 16px;
+  text-align: center;
+}

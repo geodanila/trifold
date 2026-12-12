@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'" />
+    <title>Trifold</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav aria-label="Services">
+      <button type="button" data-service="gmail" title="Gmail (Ctrl+1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7" /></svg>
+        Gmail
+      </button>
+      <button type="button" data-service="outlook" title="Outlook (Ctrl+2)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3zM3 10l9 6 9-6" /></svg>
+        Outlook
+      </button>
+      <button type="button" data-service="calendar" title="Calendar (Ctrl+3)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" /></svg>
+        Calendar
+      </button>
+    </nav>
+    <script src="../build/shell.js"></script>
+  </body>
+</html>

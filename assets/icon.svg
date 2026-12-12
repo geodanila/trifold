@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- A leaflet folded in three, seen from the front. -->
+  <path fill="#4f8df7" d="M20 52 92 28v176l-72 24z" />
+  <path fill="#1d4fb8" d="M92 28l72 24v176l-72-24z" />
+  <path fill="#7db0ff" d="M164 52l72-24v176l-72 24z" />
+</svg>
