@@ -6,10 +6,19 @@ export const HIDDEN_FLAG = '--hidden';
 
 const loginItem = { path: process.execPath, args: [HIDDEN_FLAG] };
 
+const ICON = join(__dirname, '../assets/trifold.ico');
+const NEW_MAIL_ICON = join(__dirname, '../assets/trifold-new-mail.ico');
+
 let tray: Tray | undefined; // a collected Tray disappears from the taskbar
 
+/** A dot for mail that arrived since Trifold was last in front. */
+export function setTrayNewMail(newMail: boolean): void {
+  tray?.setImage(newMail ? NEW_MAIL_ICON : ICON);
+  tray?.setToolTip(newMail ? `${app.name}: new mail` : app.name);
+}
+
 export function createTray(open: () => void): void {
-  tray = new Tray(join(__dirname, '../assets/trifold.ico'));
+  tray = new Tray(ICON);
   tray.setToolTip(app.name);
   tray.on('click', open);
   tray.setContextMenu(

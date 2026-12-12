@@ -41,6 +41,8 @@ Quit Trifold from the tray before packaging again, or its files will be locked.
 
 Outlook only says "You have new mail". Its website sends full notifications through web push, which Electron doesn't support, so Trifold uses the badge Outlook sets on new mail instead. With Focused Inbox on, mail in "Other" doesn't notify.
 
+New mail also puts a red dot on the tray icon until you next open Trifold. It follows the notifications, so Gmail's need to be turned on.
+
 ## Keeping it up to date
 
 Electron includes its own copy of Chromium, so security fixes only arrive when you update it. Do this every month or so:

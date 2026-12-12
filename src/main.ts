@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { log, trimLog } from './log';
 import { services, type ServiceId } from './services';
 import { loadSettings, saveSettings } from './settings';
-import { HIDDEN_FLAG, createTray } from './tray';
+import { HIDDEN_FLAG, createTray, setTrayNewMail } from './tray';
 import { Views } from './views';
 
 // Windows only shows toasts for apps whose Start menu shortcut carries both of these.
@@ -79,6 +79,8 @@ function createWindow(): void {
       lastService: views.active,
     });
 
+  win.on('focus', () => setTrayNewMail(false));
+
   // Closing only hides: the pages have to stay loaded for notifications to arrive.
   win.on('close', (event) => {
     save();
@@ -98,6 +100,7 @@ function createWindow(): void {
     const id = views.serviceOf(event.sender);
     if (!id) return;
     log(`${id}: notification ${String(what).slice(0, 40)}`);
+    if (what === 'shown' && id !== 'calendar' && !win.isFocused()) setTrayNewMail(true);
     if (what === 'clicked') {
       showWindow();
       views.select(id);
