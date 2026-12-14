@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isServiceOrigin, route, signInInstead } from './routing';
+import { isDocument, isServiceOrigin, route, signInInstead } from './routing';
 import { services, type ServiceId } from './services';
 
 const from = (id: ServiceId, url: string) => route(services.find((s) => s.id === id)!, url);
@@ -19,6 +19,43 @@ test('links to another service switch tabs', () => {
     action: 'switch',
     service: 'calendar',
   });
+});
+
+test('Drive keeps its documents and downloads, but links from other services do not touch it', () => {
+  const sheet = 'https://docs.google.com/spreadsheets/d/abc/edit?gid=0#gid=0';
+  const folder = 'https://drive.google.com/drive/folders/abc';
+  for (const url of [sheet, folder, 'blob:https://docs.google.com/1234', 'https://drive.usercontent.google.com/download?id=abc']) {
+    assert.deepEqual(from('drive', url), { action: 'stay' }, url);
+  }
+  for (const id of ['gmail', 'calendar', 'outlook'] as const) {
+    assert.deepEqual(from(id, sheet), { action: 'external' });
+    assert.deepEqual(from(id, folder), { action: 'external' });
+  }
+  assert.deepEqual(from('drive', 'https://mail.google.com/mail/u/0/'), { action: 'switch', service: 'gmail' });
+});
+
+test('documents are told apart from lists, exports and lookalikes', () => {
+  for (const url of [
+    'https://docs.google.com/spreadsheets/d/abc/edit?gid=5#gid=5',
+    'https://docs.google.com/spreadsheets/u/0/d/abc/edit',
+    'https://docs.google.com/a/example.com/document/d/abc/view',
+    'https://docs.google.com/document/d/abc',
+    'https://docs.google.com/spreadsheets/create?usp=drive_web',
+    'https://drive.google.com/file/d/abc/view',
+  ]) {
+    assert.equal(isDocument(url), true, url);
+  }
+  for (const url of [
+    'https://docs.google.com/spreadsheets/d/abc/export?format=xlsx',
+    'https://docs.google.com/spreadsheets/d/abc/pdf',
+    'https://docs.google.com/spreadsheets/u/0/',
+    'https://drive.google.com/drive/u/0/my-drive',
+    'http://docs.google.com/document/d/abc/edit',
+    'https://docs.google.com.evil.com/document/d/abc/edit',
+    'nonsense',
+  ]) {
+    assert.equal(isDocument(url), false, url);
+  }
 });
 
 test('everything else opens in the browser', () => {
@@ -68,7 +105,9 @@ test('signed-out services go to sign-in instead of their marketing page', () => 
 test('only the services get permissions', () => {
   assert.equal(isServiceOrigin('https://mail.google.com/'), true);
   assert.equal(isServiceOrigin('https://outlook.live.com'), true);
+  assert.equal(isServiceOrigin('https://docs.google.com'), true);
   assert.equal(isServiceOrigin('https://accounts.google.com'), false);
+  assert.equal(isServiceOrigin('https://drive.usercontent.google.com'), false);
   assert.equal(isServiceOrigin('http://mail.google.com'), false);
   assert.equal(isServiceOrigin(''), false);
 });

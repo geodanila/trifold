@@ -2,7 +2,7 @@
   "name": "trifold",
   "productName": "Trifold",
   "version": "0.1.0",
-  "description": "Gmail, Outlook and Google Calendar in one simple Windows app",
+  "description": "Gmail, Outlook, Google Calendar and Google Drive in one simple Windows app",
   "author": "George Danila",
   "license": "MIT",
   "private": true,

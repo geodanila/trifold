@@ -66,7 +66,11 @@ function createWindow(): void {
   });
   window = win;
 
-  const views = new Views(win, (id) => win.webContents.send('active', id));
+  const views = new Views(
+    win,
+    (id) => win.webContents.send('active', id),
+    settings.lastDocument,
+  );
   if (settings.lastService) views.active = settings.lastService;
 
   if (settings.maximized) win.once('show', () => win.maximize());
@@ -77,6 +81,7 @@ function createWindow(): void {
       bounds: win.getNormalBounds(),
       maximized: win.isMaximized(),
       lastService: views.active,
+      lastDocument: views.lastDocument,
     });
 
   win.on('focus', () => setTrayNewMail(false));
@@ -94,13 +99,13 @@ function createWindow(): void {
   });
 
   ipcMain.on('select', (event, id: ServiceId) => {
-    if (event.sender === win.webContents && services.some((s) => s.id === id)) views.select(id);
+    if (event.sender === win.webContents && services.some((s) => s.id === id)) views.choose(id);
   });
   ipcMain.on('notification', (event, what: unknown) => {
     const id = views.serviceOf(event.sender);
     if (!id) return;
     log(`${id}: notification ${String(what).slice(0, 40)}`);
-    if (what === 'shown' && id !== 'calendar' && !win.isFocused()) setTrayNewMail(true);
+    if (what === 'shown' && (id === 'gmail' || id === 'outlook') && !win.isFocused()) setTrayNewMail(true);
     if (what === 'clicked') {
       showWindow();
       views.select(id);
@@ -115,7 +120,7 @@ function createWindow(): void {
           ...services.map((service, index) => ({
             label: service.name,
             accelerator: `Ctrl+${index + 1}`,
-            click: () => views.select(service.id),
+            click: () => views.choose(service.id),
           })),
           { type: 'separator' as const },
           { label: 'Reload', accelerator: 'Ctrl+R', click: () => views.reload() },

@@ -1,6 +1,6 @@
 # trifold
 
-Bundles Gmail, Outlook and Google Calendar into one simple Windows app, with native notifications.
+Bundles Gmail, Outlook, Google Calendar and Google Drive into one simple Windows app, with native notifications.
 
 Built with Electron. Supports one Google account and one personal Outlook account (`outlook.live.com`).
 
@@ -26,10 +26,12 @@ Quit Trifold from the tray before packaging again, or its files will be locked.
 
 ## Using it
 
-- Sign in to Gmail first. Calendar shares that sign-in and opens by itself.
+- Sign in to Gmail first. Calendar and Drive share that sign-in and open by themselves.
 - Closing the window hides it to the tray, because notifications only arrive while Trifold is running. To exit, right-click the tray icon and choose **Quit**.
 - **Start with Windows** is in the tray menu.
-- `Ctrl+1`, `Ctrl+2` and `Ctrl+3` switch services. `Ctrl+R` reloads.
+- Documents open in the Drive tab, one at a time, and the last one comes back after a restart. Click **Drive** again to return to your files.
+- Links to documents in Gmail and Calendar open in your browser, so they never replace the one you have open.
+- `Ctrl+1` to `Ctrl+4` switch services. `Ctrl+R` reloads.
 
 ### Notifications
 

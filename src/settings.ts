@@ -2,12 +2,15 @@ import { app, type Rectangle } from 'electron';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { log } from './log';
+import { isDocument } from './routing';
 import { services, type ServiceId } from './services';
 
 export interface Settings {
   bounds?: Rectangle;
   maximized?: boolean;
   lastService?: ServiceId;
+  /** The document left open in Drive. */
+  lastDocument?: string;
 }
 
 const file = () => join(app.getPath('userData'), 'settings.json');
@@ -20,13 +23,15 @@ export function loadSettings(): Settings {
   } catch {
     return {};
   }
-  const { bounds, maximized, lastService } = saved as Settings;
+  const { bounds, maximized, lastService, lastDocument } = saved as Settings;
   const validBounds =
     bounds && [bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isInteger);
   return {
     bounds: validBounds ? bounds : undefined,
     maximized: maximized === true,
     lastService: services.find((s) => s.id === lastService)?.id,
+    lastDocument:
+      typeof lastDocument === 'string' && isDocument(lastDocument) ? lastDocument : undefined,
   };
 }
 

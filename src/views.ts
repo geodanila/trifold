@@ -2,7 +2,7 @@ import { BrowserWindow, WebContentsView, session, shell, type WebContents } from
 import { join } from 'node:path';
 import { addContextMenu } from './context-menu';
 import { log } from './log';
-import { isServiceOrigin, route, signInInstead } from './routing';
+import { isDocument, isServiceOrigin, isServicePage, route, signInInstead } from './routing';
 import { services, type Service, type ServiceId } from './services';
 
 const SIDEBAR_WIDTH = 76; // nav width in static/style.css
@@ -11,7 +11,7 @@ const ERR_ABORTED = -3; // a cancelled navigation or a download, not a failure
 
 const allowedPermissions = new Set(['notifications', 'clipboard-sanitized-write', 'fullscreen']);
 
-/** Owns the three service pages. They all stay loaded; switching only changes visibility. */
+/** Owns the service pages. They all stay loaded; switching only changes visibility. */
 export class Views {
   private readonly views = new Map<ServiceId, WebContentsView>();
   active: ServiceId = 'gmail';
@@ -19,6 +19,8 @@ export class Views {
   constructor(
     private readonly window: BrowserWindow,
     private readonly onSelect: (id: ServiceId) => void,
+    /** The document open in Drive, which comes back after a restart. */
+    public lastDocument?: string,
   ) {
     this.restrictPermissions();
     this.closeEmptyDownloadPopups();
@@ -52,6 +54,11 @@ export class Views {
         const { host } = new URL(url);
         log(`${service.id}: at ${host}`);
         if (host === service.host) this.loadWaiting(service);
+        this.rememberDocument(service, url);
+      });
+      // Sheets puts the selected sheet in the address without loading a new page.
+      view.webContents.on('did-navigate-in-page', (_event, url, isMainFrame) => {
+        if (isMainFrame) this.rememberDocument(service, url);
       });
     }
     for (const service of services) this.load(service);
@@ -59,6 +66,14 @@ export class Views {
     window.on('resize', () => this.layout());
     window.on('focus', () => this.view(this.active).webContents.focus());
     this.layout();
+  }
+
+  /** Picked by the user. Picking Drive again leaves the open document for the file list. */
+  choose(id: ServiceId): void {
+    const service = services.find((s) => s.id === id)!;
+    const leaveDocument =
+      id === this.active && service.documentHost && this.isSignedIn(service) && !this.isHome(service);
+    this.select(id, leaveDocument ? service.url : undefined);
   }
 
   select(id: ServiceId, url?: string): void {
@@ -69,7 +84,7 @@ export class Views {
     this.onSelect(id);
   }
 
-  /** Goes back to the service's home page if it has wandered off, else reloads in place. */
+  /** Goes back to the service's start page if it has wandered off, else reloads in place. */
   reload(): void {
     const service = services.find((s) => s.id === this.active)!;
     if (this.isSignedIn(service)) this.view(service.id).webContents.reload();
@@ -86,7 +101,7 @@ export class Views {
   }
 
   /** Opens a page of the service, or a "sign in first" note if it must wait for another one. */
-  private load(service: Service, url = service.url): void {
+  private load(service: Service, url = this.startUrl(service)): void {
     const { webContents } = this.view(service.id);
     const first = services.find((s) => s.id === service.signsInWith);
     const loading =
@@ -105,8 +120,23 @@ export class Views {
 
   /** A signed-out service never stays on its own host; it moves on to a sign-in page. */
   private isSignedIn(service: Service): boolean {
+    return isServicePage(service, this.view(service.id).webContents.getURL());
+  }
+
+  /** True on the service's own pages, such as a Drive folder, but not in a document. */
+  private isHome(service: Service): boolean {
     const url = this.view(service.id).webContents.getURL();
-    return URL.canParse(url) && new URL(url).host === service.host;
+    return URL.canParse(url) && new URL(url).host === service.host && !isDocument(url);
+  }
+
+  private startUrl(service: Service): string {
+    return (service.documentHost && this.lastDocument) || service.url;
+  }
+
+  /** Sign-in and "sign in first" pages don't count as leaving the document. */
+  private rememberDocument(service: Service, url: string): void {
+    if (!service.documentHost || !isServicePage(service, url)) return;
+    this.lastDocument = isDocument(url) ? url : undefined;
   }
 
   private layout(): void {
@@ -159,13 +189,22 @@ export class Views {
       return decision.action === 'stay';
     };
 
+    // Drive opens documents in pop-ups; they belong in its tab.
+    const openInTab = (url: string): boolean => {
+      if (!service.documentHost || !isDocument(url)) return false;
+      this.select(service.id, url);
+      return true;
+    };
+
     // will-navigate doesn't fire for server redirects, so sign-in chains run untouched.
     contents.on('will-navigate', (event) => {
-      if (!event.defaultPrevented && !handle(event.url)) event.preventDefault();
+      if (event.defaultPrevented) return;
+      const isPopup = contents !== this.view(service.id).webContents;
+      if ((isPopup && openInTab(event.url)) || !handle(event.url)) event.preventDefault();
     });
 
     contents.setWindowOpenHandler(({ url }) =>
-      handle(url)
+      !openInTab(url) && handle(url)
         ? { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true } }
         : { action: 'deny' },
     );

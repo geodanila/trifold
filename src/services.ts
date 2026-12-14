@@ -1,11 +1,17 @@
-export type ServiceId = 'gmail' | 'outlook' | 'calendar';
+export type ServiceId = 'gmail' | 'outlook' | 'calendar' | 'drive';
 
 export interface Service {
   id: ServiceId;
   name: string;
   url: string;
-  /** The one host the service itself lives on. */
+  /** The host the service itself lives on. */
   host: string;
+  /** Where it opens its documents, if that is elsewhere. They replace the page in its tab. */
+  documentHost?: string;
+  /** Where its downloads come from, if that is elsewhere. */
+  downloadHost?: string;
+  /** Links to it from other services go to the browser, so they can't replace an open document. */
+  linksOpenInBrowser?: boolean;
   /** Hosts its sign-in flow passes through. */
   signInHosts: readonly string[];
   /** Signed out, each service sends itself to a marketing page; Trifold signs in instead. */
@@ -61,4 +67,21 @@ export const services: readonly Service[] = [
     signInHosts: google,
     signedOut: googleSignedOut('cl', 'https://calendar.google.com/calendar/u/0/r'),
   },
+  {
+    id: 'drive',
+    name: 'Drive',
+    url: 'https://drive.google.com/drive/u/0/my-drive',
+    host: 'drive.google.com',
+    documentHost: 'docs.google.com',
+    downloadHost: 'drive.usercontent.google.com',
+    linksOpenInBrowser: true,
+    signsInWith: 'gmail',
+    signInHosts: google,
+    signedOut: googleSignedOut('wise', 'https://drive.google.com/drive/u/0/my-drive'),
+  },
 ];
+
+/** True when `host` is the service itself or its documents, rather than e.g. its sign-in. */
+export function isHostOf(service: Service, host: string): boolean {
+  return host === service.host || (host !== '' && host === service.documentHost);
+}
