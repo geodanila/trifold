@@ -2,8 +2,11 @@
   color-scheme: light dark;
   --bg: light-dark(#eef0f3, #1d1f23);
   --text: light-dark(#4a4f57, #b4b9c2);
-  --active-bg: light-dark(#fff, #31353c);
-  --active-text: light-dark(#14171c, #fff);
+  --tab-bg: light-dark(#bbd1f5, #252d3a);
+  --hover-bg: light-dark(#9dbdf0, #2f3c52);
+  --hover-text: light-dark(#14171c, #fff);
+  --active-bg: #2b6bd9;
+  --active-text: #fff;
 }
 
 body {
@@ -27,12 +30,16 @@ button {
   padding: 10px 0 8px;
   border: 0;
   border-radius: 8px;
-  background: none;
+  background: var(--tab-bg);
   color: var(--text);
   font: inherit;
 }
 
-button:hover,
+button:hover {
+  background: var(--hover-bg);
+  color: var(--hover-text);
+}
+
 button[aria-current] {
   background: var(--active-bg);
   color: var(--active-text);
